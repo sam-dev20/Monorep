@@ -1,0 +1,6 @@
+{
+  "name": "MonoRep",
+  "description": "Minimal black-and-white offline-first workout tracker PWA for custom count, timer, and check-off exercises.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -5,10 +5,12 @@ import {
   formatDisplayDate,
   formatMonthYear,
   getMonthCalendarMatrix,
+  getWeekdayHeaders,
   parseDateKey,
 } from '../utils/date';
 import { isLogActive, makeLogId } from '../hooks/useWorkoutStore';
 import { getEffectiveCreatedDateMap } from '../utils/streak';
+import type { WeekStartDay } from '../hooks/useAppSettings';
 import { WorkoutCheckRow } from './WorkoutCheckRow';
 import { CalendarCharts } from './CalendarCharts';
 
@@ -18,11 +20,12 @@ interface CalendarViewProps {
   logs: WorkoutLog[];
   todayKey: string;
   selectedDate: string;
+  weekStartDay: WeekStartDay;
   onSelectDate: (dateKey: string) => void;
   onToggleCheck: (date: string, workoutId: string) => void;
+  onOpenExpandedChart?: (isOpen: boolean) => void;
+  closeExpandedSignal?: number;
 }
-
-const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export const CalendarView: React.FC<CalendarViewProps> = ({
   workouts,
@@ -30,14 +33,21 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   logs,
   todayKey,
   selectedDate,
+  weekStartDay,
   onSelectDate,
   onToggleCheck,
+  onOpenExpandedChart,
+  closeExpandedSignal,
 }) => {
   const initialDate = parseDateKey(selectedDate);
   const [viewYear, setViewYear] = useState(initialDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(initialDate.getMonth());
 
-  const matrix = useMemo(() => getMonthCalendarMatrix(viewYear, viewMonth), [viewYear, viewMonth]);
+  const weekdayLabels = useMemo(() => getWeekdayHeaders(weekStartDay), [weekStartDay]);
+  const matrix = useMemo(
+    () => getMonthCalendarMatrix(viewYear, viewMonth, weekStartDay),
+    [viewYear, viewMonth, weekStartDay]
+  );
 
   const createdDateMap = useMemo(
     () => getEffectiveCreatedDateMap(workouts, logs),
@@ -180,8 +190,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-7 gap-1.5 text-center">
-            {WEEKDAY_LABELS.map((label) => (
+          <div className="mt-4 grid select-none grid-cols-7 gap-1 text-center sm:gap-1.5">
+            {weekdayLabels.map((label) => (
               <div
                 key={label}
                 className="py-1 text-[11px] font-medium text-neutral-500 sm:text-[12px]"
@@ -305,6 +315,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           todayKey={todayKey}
           viewYear={viewYear}
           viewMonth={viewMonth}
+          weekStartDay={weekStartDay}
+          onExpandedChange={onOpenExpandedChart}
+          closeExpandedSignal={closeExpandedSignal}
         />
       )}
     </div>

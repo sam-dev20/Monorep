@@ -113,7 +113,7 @@ export const WorkoutCheckRow: React.FC<WorkoutCheckRowProps> = ({
     return (
       <div
         aria-disabled="true"
-        className={`flex min-h-[72px] w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left sm:p-5 ${
+        className={`flex min-h-[72px] w-full select-none items-center justify-between gap-4 rounded-2xl border p-4 text-left sm:p-5 ${
           completed
             ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white opacity-90'
             : 'border-neutral-200 bg-neutral-50/70 text-[#0A0A0A]'
@@ -131,7 +131,7 @@ export const WorkoutCheckRow: React.FC<WorkoutCheckRowProps> = ({
       aria-pressed={completed}
       whileTap={{ scale: 0.99 }}
       transition={{ duration: 0.12 }}
-      className={`flex min-h-[72px] w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition-colors duration-150 sm:p-5 ${
+      className={`flex min-h-[72px] w-full select-none items-center justify-between gap-4 rounded-2xl border p-4 text-left transition-colors duration-150 sm:p-5 ${
         completed
           ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
           : 'border-neutral-200 bg-white text-[#0A0A0A] hover:border-neutral-400'

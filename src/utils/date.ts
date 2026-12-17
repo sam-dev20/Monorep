@@ -24,15 +24,41 @@ export function addDays(dateKey: string, delta: number): string {
   return toDateKey(d);
 }
 
-export function getWeekStripDates(anchorDateKey: string): string[] {
+export type WeekDayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+const SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const FULL_WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const;
+
+export function getWeekdayHeaders(weekStartDay: WeekDayIndex = 1): string[] {
+  return Array.from({ length: 7 }, (_, i) => SHORT_WEEKDAYS[(weekStartDay + i) % 7]);
+}
+
+export function getWeekRangeLabel(weekStartDay: WeekDayIndex = 1): string {
+  const startName = FULL_WEEKDAYS[weekStartDay];
+  const endName = FULL_WEEKDAYS[(weekStartDay + 6) % 7];
+  return `${startName} – ${endName}`;
+}
+
+export function getWeekStripDates(
+  anchorDateKey: string,
+  weekStartDay: WeekDayIndex = 1
+): string[] {
   const anchor = parseDateKey(anchorDateKey);
-  const day = anchor.getDay(); // 0=Sun, 1=Mon
-  const diffToMonday = day === 0 ? -6 : 1 - day;
-  const monday = new Date(anchor);
-  monday.setDate(anchor.getDate() + diffToMonday);
+  const day = anchor.getDay(); // 0=Sun..6=Sat
+  const diffToStart = -((day - weekStartDay + 7) % 7);
+  const start = new Date(anchor);
+  start.setDate(anchor.getDate() + diffToStart);
   return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
     return toDateKey(d);
   });
 }
@@ -43,9 +69,13 @@ export interface CalendarCell {
   inCurrentMonth: boolean;
 }
 
-export function getMonthCalendarMatrix(year: number, monthIndex: number): CalendarCell[] {
+export function getMonthCalendarMatrix(
+  year: number,
+  monthIndex: number,
+  weekStartDay: WeekDayIndex = 1
+): CalendarCell[] {
   const firstDay = new Date(year, monthIndex, 1);
-  const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; // Monday-first
+  const startOffset = (firstDay.getDay() - weekStartDay + 7) % 7;
   const gridStart = new Date(year, monthIndex, 1 - startOffset);
 
   const lastDay = new Date(year, monthIndex + 1, 0);

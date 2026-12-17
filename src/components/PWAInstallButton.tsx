@@ -1,13 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Share, X } from 'lucide-react';
-import { usePWAInstall } from '../hooks/usePWAInstall';
+import type { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
   compact?: boolean;
+  pwaInstall: ReturnType<typeof usePWAInstall>;
 }
 
-export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = false }) => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
+  compact = false,
+  pwaInstall,
+}) => {
+  const { isInstallable, isInstalled, isIOS, install } = pwaInstall;
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 

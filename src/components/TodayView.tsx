@@ -11,6 +11,7 @@ import {
 import { isLogActive, makeLogId } from '../hooks/useWorkoutStore';
 import { getEffectiveCreatedDateMap } from '../utils/streak';
 import { WorkoutCheckRow } from './WorkoutCheckRow';
+import type { WeekStartDay } from '../hooks/useAppSettings';
 
 interface TodayViewProps {
   workouts: WorkoutItem[];
@@ -18,6 +19,7 @@ interface TodayViewProps {
   logs: WorkoutLog[];
   todayKey: string;
   selectedDate: string;
+  weekStartDay: WeekStartDay;
   onSelectDate: (dateKey: string) => void;
   onOpenAddWorkout: () => void;
   onToggleCheck: (date: string, workoutId: string) => void;
@@ -29,13 +31,17 @@ export const TodayView: React.FC<TodayViewProps> = ({
   logs,
   todayKey,
   selectedDate,
+  weekStartDay,
   onSelectDate,
   onOpenAddWorkout,
   onToggleCheck,
 }) => {
   const [weekAnchor, setWeekAnchor] = useState<string>(selectedDate);
 
-  const weekDates = useMemo(() => getWeekStripDates(weekAnchor), [weekAnchor]);
+  const weekDates = useMemo(
+    () => getWeekStripDates(weekAnchor, weekStartDay),
+    [weekAnchor, weekStartDay]
+  );
 
   const createdDateMap = useMemo(
     () => getEffectiveCreatedDateMap(workouts, logs),
@@ -136,18 +142,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
       </div>
 
       {/* 7-Day Horizontal Date Scroller */}
-      <section aria-label="Week selector" className="rounded-2xl border border-neutral-200 bg-white p-3">
-        <div className="flex items-center gap-1 sm:gap-2">
+      <section aria-label="Week selector" className="rounded-2xl border border-neutral-200 bg-white p-2.5 sm:p-3 select-none">
+        <div className="flex items-center gap-0.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setWeekAnchor((d) => addDays(d, -7))}
             aria-label="Previous week"
-            className="flex min-h-[44px] min-w-[36px] shrink-0 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-[#0A0A0A]"
+            className="flex min-h-[44px] min-w-[30px] shrink-0 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-[#0A0A0A] sm:min-w-[36px]"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <div className="grid flex-1 grid-cols-7 gap-1">
+          <div className="grid flex-1 grid-cols-7 gap-0.5 sm:gap-1">
             {weekDates.map((dateKey) => {
               const selected = dateKey === selectedDate;
               const isToday = dateKey === todayKey;
@@ -160,7 +166,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   type="button"
                   onClick={() => onSelectDate(dateKey)}
                   aria-current={selected ? 'date' : undefined}
-                  className={`flex min-h-[56px] flex-col items-center justify-center rounded-xl px-1 py-1.5 transition-colors ${
+                  className={`flex min-h-[56px] min-w-0 flex-col items-center justify-center rounded-xl px-0.5 py-1.5 transition-colors sm:px-1 ${
                     selected
                       ? 'bg-[#0A0A0A] text-white'
                       : isToday
@@ -169,13 +175,13 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   }`}
                 >
                   <span
-                    className={`text-[11px] font-medium leading-none ${
+                    className={`text-[10px] font-medium leading-none sm:text-[11px] ${
                       selected ? 'text-neutral-300' : 'text-neutral-500'
                     }`}
                   >
                     {formatShortWeekday(dateKey)}
                   </span>
-                  <span className="mt-1.5 text-[14px] font-semibold leading-none tabular-nums">
+                  <span className="mt-1.5 text-[13px] font-semibold leading-none tabular-nums sm:text-[14px]">
                     {dayNum}
                   </span>
                   <span
@@ -193,7 +199,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
             type="button"
             onClick={() => setWeekAnchor((d) => addDays(d, 7))}
             aria-label="Next week"
-            className="flex min-h-[44px] min-w-[36px] shrink-0 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-[#0A0A0A]"
+            className="flex min-h-[44px] min-w-[30px] shrink-0 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-[#0A0A0A] sm:min-w-[36px]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

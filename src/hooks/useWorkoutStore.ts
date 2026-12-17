@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   archiveWorkoutFromDate,
+  clearAllData,
+  clearAllLogs,
   deleteLog,
   deleteWorkoutAndLogs,
   getAllLogs,
   getAllWorkouts,
+  replaceAllData,
   saveWorkout,
   upsertLog,
 } from '../db/indexedDb';
@@ -236,6 +239,45 @@ export function useWorkoutStore() {
     []
   );
 
+  const clearHistory = useCallback(async () => {
+    setLogs([]);
+    try {
+      await clearAllLogs();
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to clear history.');
+    }
+  }, []);
+
+  const resetAllData = useCallback(async () => {
+    setWorkouts([]);
+    setLogs([]);
+    try {
+      await clearAllData();
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to reset app data.');
+    }
+  }, []);
+
+  const importBackupData = useCallback(
+    async (importedWorkouts: WorkoutItem[], importedLogs: WorkoutLog[]) => {
+      const sorted = [...importedWorkouts].sort(
+        (a, b) => a.sortOrder - b.sortOrder || a.createdAt - b.createdAt
+      );
+      setWorkouts(sorted);
+      setLogs(importedLogs);
+      try {
+        await replaceAllData(sorted, importedLogs);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to import backup.');
+        throw err;
+      }
+    },
+    []
+  );
+
   return {
     workouts,
     activeWorkouts,
@@ -246,5 +288,8 @@ export function useWorkoutStore() {
     updateWorkout,
     removeWorkout,
     toggleCheckForDate,
+    clearHistory,
+    resetAllData,
+    importBackupData,
   };
 }

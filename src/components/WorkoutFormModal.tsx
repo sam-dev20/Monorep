@@ -156,8 +156,8 @@ export const WorkoutFormModal: React.FC<WorkoutFormModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-neutral-200 bg-white p-6 sm:rounded-2xl">
-        <div className="flex items-center justify-between gap-4 border-b border-neutral-200 pb-4">
+      <div className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-neutral-200 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:rounded-2xl sm:pb-6">
+        <div className="flex items-center justify-between gap-4 border-b border-neutral-200 pb-4 select-none">
           <h2 id="workout-modal-title" className="font-display text-[22px] font-semibold text-[#0A0A0A]">
             {editingWorkout ? 'Edit workout' : 'New workout'}
           </h2>
@@ -173,7 +173,7 @@ export const WorkoutFormModal: React.FC<WorkoutFormModalProps> = ({
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-5">
           <div>
-            <label htmlFor="workout-name" className="block text-[12px] font-medium text-neutral-600">
+            <label htmlFor="workout-name" className="block text-[12px] font-medium text-neutral-600 select-none">
               Workout name
             </label>
             <input
@@ -187,7 +187,7 @@ export const WorkoutFormModal: React.FC<WorkoutFormModalProps> = ({
               }}
               placeholder="e.g. Push-ups, Plank, Running"
               maxLength={60}
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-[15px] font-normal text-[#0A0A0A] placeholder:text-neutral-400 focus:border-[#0A0A0A] focus:outline-none"
+              className="mt-1.5 min-h-[44px] w-full select-text rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-[15px] font-normal text-[#0A0A0A] placeholder:text-neutral-400 focus:border-[#0A0A0A] focus:outline-none"
             />
           </div>
 

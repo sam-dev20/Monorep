@@ -56,7 +56,7 @@ export const WorkoutsView: React.FC<WorkoutsViewProps> = ({
       </div>
 
       {workouts.length > 0 && (
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-1">
+        <div className="inline-flex select-none flex-wrap items-center gap-1 rounded-xl border border-neutral-200 bg-[#FAFAFA] p-1">
           {(['all', 'count', 'timer', 'check'] as const).map((tab) => {
             const active = filter === tab;
             const label = tab === 'all' ? 'All' : CATEGORY_LABELS[tab];

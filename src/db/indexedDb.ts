@@ -183,3 +183,51 @@ export async function deleteLog(logId: string): Promise<void> {
     tx.objectStore(STORE_LOGS).delete(logId)
   );
 }
+
+export async function clearAllLogs(): Promise<void> {
+  await runTransaction([STORE_LOGS], 'readwrite', (tx) =>
+    tx.objectStore(STORE_LOGS).clear()
+  );
+}
+
+export async function clearAllData(): Promise<void> {
+  await runTransaction<void>([STORE_WORKOUTS, STORE_LOGS], 'readwrite', (tx) => {
+    return new Promise((resolve, reject) => {
+      const clearWorkoutsReq = tx.objectStore(STORE_WORKOUTS).clear();
+      clearWorkoutsReq.onerror = () => reject(clearWorkoutsReq.error);
+      clearWorkoutsReq.onsuccess = () => {
+        const clearLogsReq = tx.objectStore(STORE_LOGS).clear();
+        clearLogsReq.onerror = () => reject(clearLogsReq.error);
+        clearLogsReq.onsuccess = () => resolve();
+      };
+    });
+  });
+}
+
+export async function replaceAllData(
+  workouts: WorkoutItem[],
+  logs: WorkoutLog[]
+): Promise<void> {
+  await runTransaction<void>([STORE_WORKOUTS, STORE_LOGS], 'readwrite', (tx) => {
+    return new Promise((resolve, reject) => {
+      const workoutStore = tx.objectStore(STORE_WORKOUTS);
+      const logStore = tx.objectStore(STORE_LOGS);
+
+      const clearWorkoutsReq = workoutStore.clear();
+      clearWorkoutsReq.onerror = () => reject(clearWorkoutsReq.error);
+      clearWorkoutsReq.onsuccess = () => {
+        const clearLogsReq = logStore.clear();
+        clearLogsReq.onerror = () => reject(clearLogsReq.error);
+        clearLogsReq.onsuccess = () => {
+          for (const w of workouts) {
+            workoutStore.put(w);
+          }
+          for (const l of logs) {
+            logStore.put(l);
+          }
+          resolve();
+        };
+      };
+    });
+  });
+}

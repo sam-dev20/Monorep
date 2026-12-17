@@ -1,5 +1,12 @@
 import type { WorkoutItem, WorkoutLog } from '../types/workout';
-import { addDays, formatShortWeekday, getWeekStripDates, parseDateKey, toDateKey } from './date';
+import {
+  addDays,
+  formatShortWeekday,
+  getWeekStripDates,
+  parseDateKey,
+  toDateKey,
+  type WeekDayIndex,
+} from './date';
 
 export type DayStreakStatus =
   | 'completed'
@@ -35,14 +42,15 @@ export function isWorkoutCompletedOnLog(log?: WorkoutLog): boolean {
   return Boolean(log.completed || log.count > 0 || log.durationSeconds > 0);
 }
 
-function getIsoWeekKey(dateKey: string): string {
+function getWeekBucketKey(
+  dateKey: string,
+  weekStartDay: WeekDayIndex = 1
+): string {
   const date = parseDateKey(dateKey);
-  const utc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-  const dayNum = utc.getUTCDay() || 7;
-  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil(((utc.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  const diffToStart = -((date.getDay() - weekStartDay + 7) % 7);
+  const start = new Date(date);
+  start.setDate(date.getDate() + diffToStart);
+  return toDateKey(start);
 }
 
 export function getEffectiveCreatedDateMap(
@@ -66,10 +74,11 @@ export function getEffectiveCreatedDateMap(
 export function calculateStreakStats(
   workouts: WorkoutItem[],
   logs: WorkoutLog[],
-  todayKey: string
+  todayKey: string,
+  weekStartDay: WeekDayIndex = 1
 ): StreakStats {
   const activeTodayCount = workouts.filter((w) => !w.archivedDate).length;
-  const currentWeekDates = getWeekStripDates(todayKey);
+  const currentWeekDates = getWeekStripDates(todayKey, weekStartDay);
 
   if (activeTodayCount === 0 && logs.length === 0) {
     return {
@@ -154,7 +163,7 @@ export function calculateStreakStats(
         dayStatuses.set(cursor, 'completed');
       } else if (currentRun > 0) {
         consecutiveMissed += 1;
-        const weekKey = getIsoWeekKey(cursor);
+        const weekKey = getWeekBucketKey(cursor, weekStartDay);
         const nextWeekFreezes = (weekFreezeCounts.get(weekKey) ?? 0) + 1;
         weekFreezeCounts.set(weekKey, nextWeekFreezes);
 
@@ -172,7 +181,7 @@ export function calculateStreakStats(
     }
   }
 
-  const thisWeekKey = getIsoWeekKey(todayKey);
+  const thisWeekKey = getWeekBucketKey(todayKey, weekStartDay);
   const freezesUsedThisWeek = Math.min(2, weekFreezeCounts.get(thisWeekKey) ?? 0);
   const freezesRemainingThisWeek = Math.max(0, 2 - freezesUsedThisWeek);
   const graceActive = currentRun > 0 && !todayCompleted;

@@ -2,6 +2,8 @@ import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
 import { Check, Flame, Snowflake, Trophy } from 'lucide-react';
 import type { WorkoutItem, WorkoutLog } from '../types/workout';
+import type { WeekStartDay } from '../hooks/useAppSettings';
+import { getWeekRangeLabel } from '../utils/date';
 import { calculateStreakStats, type DayStreakStatus } from '../utils/streak';
 
 interface StreakViewProps {
@@ -9,6 +11,7 @@ interface StreakViewProps {
   activeWorkouts: WorkoutItem[];
   logs: WorkoutLog[];
   todayKey: string;
+  weekStartDay: WeekStartDay;
 }
 
 const STATUS_TEXT: Record<DayStreakStatus, string> = {
@@ -25,10 +28,11 @@ export const StreakView: React.FC<StreakViewProps> = ({
   activeWorkouts,
   logs,
   todayKey,
+  weekStartDay,
 }) => {
   const stats = useMemo(
-    () => calculateStreakStats(workouts, logs, todayKey),
-    [workouts, logs, todayKey]
+    () => calculateStreakStats(workouts, logs, todayKey, weekStartDay),
+    [workouts, logs, todayKey, weekStartDay]
   );
 
   const streakUnit = (n: number) => (n === 1 ? 'day' : 'days');
@@ -153,15 +157,15 @@ export const StreakView: React.FC<StreakViewProps> = ({
             </motion.div>
           </section>
 
-          <section aria-label="This week streak breakdown" className="rounded-2xl border border-neutral-200 bg-white p-5">
+          <section aria-label="This week streak breakdown" className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 select-none">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-[22px] font-semibold text-[#0A0A0A]">This week</h2>
               <span className="text-[12px] font-medium text-neutral-600">
-                Monday – Sunday
+                {getWeekRangeLabel(weekStartDay)}
               </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2.5">
+            <div className="mt-4 grid grid-cols-7 gap-1 sm:gap-2.5">
               {stats.currentWeekDays.map((day) => {
                 const isDone = day.status === 'completed';
                 const isFrozen = day.status === 'frozen';
@@ -170,7 +174,7 @@ export const StreakView: React.FC<StreakViewProps> = ({
                 return (
                   <div
                     key={day.dateKey}
-                    className={`flex flex-col items-center justify-between rounded-xl border p-2 text-center sm:p-3 ${
+                    className={`flex min-w-0 flex-col items-center justify-between rounded-xl border p-1.5 text-center sm:p-3 ${
                       isDone
                         ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
                         : isFrozen
@@ -181,25 +185,25 @@ export const StreakView: React.FC<StreakViewProps> = ({
                     }`}
                   >
                     <span
-                      className={`text-[11px] font-medium ${
+                      className={`text-[10px] font-medium sm:text-[11px] ${
                         isDone ? 'text-neutral-300' : 'text-neutral-500'
                       }`}
                     >
                       {day.label}
                     </span>
 
-                    <div className="my-2 flex h-8 w-8 items-center justify-center rounded-lg">
+                    <div className="my-1.5 flex h-7 w-7 items-center justify-center rounded-lg sm:my-2 sm:h-8 sm:w-8">
                       {isDone ? (
                         <Check className="h-4 w-4" strokeWidth={2.5} />
                       ) : isFrozen ? (
                         <Snowflake className="h-4 w-4" strokeWidth={2} />
                       ) : (
-                        <span className="text-[14px] font-semibold tabular-nums">{day.dayNumber}</span>
+                        <span className="text-[13px] font-semibold tabular-nums sm:text-[14px]">{day.dayNumber}</span>
                       )}
                     </div>
 
                     <span
-                      className={`min-h-[11px] text-[11px] font-medium leading-none ${
+                      className={`w-full truncate min-h-[11px] text-[10px] font-medium leading-none sm:text-[11px] ${
                         isDone ? 'text-neutral-200' : 'text-neutral-600'
                       }`}
                     >
